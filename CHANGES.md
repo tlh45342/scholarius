@@ -1,5 +1,11 @@
 # Scholarius Changes
 
+## 0.0.17 - Attempt Review Refinement
+
+- Group Previous, History and Next in a centered icon-and-label navigation row.
+- Consolidate question position, domain and correctness in the header.
+- Remove duplicate question counter and retain disabled navigation positions.
+
 ## 0.0.16 — Attempt Review
 
 - Review one completed question at a time with Previous and Next navigation.

@@ -39,6 +39,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "Your answer" in first.text and "Correct answer" in first.text
     assert "Incorrect" in first.text and "question=2" in first.text
     assert "question=0" not in first.text
+    assert 'class="review-domain">Domain</span>' in first.text
+    assert 'class="button review-history-button" href="/history"' in first.text
+    assert 'aria-disabled="true"' in first.text
+    assert "<span>1 / 2</span>" not in first.text
     second = client.get("/history/attempt/1?question=2")
     assert "Question 2 of 2" in second.text and "Correct" in second.text
     assert "question=1" in second.text and "question=3" not in second.text

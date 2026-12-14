@@ -1121,7 +1121,10 @@ body[data-theme="dark"] .corner-nav-button {
 body[data-theme="dark"] .history-attempt-row.selected { background: #254a70; color: #fff; }
 .history-attempt-actions { display: flex; justify-content: flex-end; gap: .75rem; flex-wrap: wrap; margin-top: 1rem; }
 .history-attempt-actions button:disabled { opacity: .45; cursor: not-allowed; }
-.review-header,.review-navigation { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.review-header { display:grid; grid-template-columns:1fr 2fr 1fr; align-items:center; gap:.75rem; }
+.review-header h2 { margin:0; text-align:left; }
+.review-header > strong { text-align:right; }
+.review-domain { text-align:center; font-size:.9rem; overflow-wrap:anywhere; }
 .review-choices { display:grid; gap:.65rem; margin:1.25rem 0; }
 .review-choice { display:flex; justify-content:space-between; gap:1rem; padding:.9rem; border:1px solid #8995a1; border-radius:8px; }
 .review-choice-correct { border-color:#27834e; background:rgba(39,131,78,.12); }
@@ -1129,4 +1132,13 @@ body[data-theme="dark"] .history-attempt-row.selected { background: #254a70; col
 .review-choice-label { font-size:.85rem; font-weight:700; }
 .review-correct { color:#27834e; }.review-incorrect { color:#b84242; }
 .review-notice { padding:.75rem; border-left:3px solid #b88b30; }
-.review-navigation { margin:1.5rem 0 .5rem; }
+.review-navigation { display:flex; justify-content:center; align-items:center; gap:.5rem; margin:1.5rem 0 .5rem; }
+.review-navigation .button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; width:8rem; min-width:0; margin:0; padding:.7rem .35rem; font-size:.9rem; }
+.review-navigation svg { width:1.1em; height:1.1em; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.review-navigation .review-history-button { background:#173f60; color:#fff; }
+.review-navigation .review-history-button:hover { background:#102e49; }
+@media (max-width:480px) {
+  .review-header { grid-template-columns:1fr 1fr; }
+  .review-domain { grid-row:2; grid-column:1 / -1; }
+  .review-navigation .button { font-size:.75rem; gap:.2rem; }
+}

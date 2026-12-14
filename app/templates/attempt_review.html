@@ -9,6 +9,7 @@
 <div class="panel">
 <div class="review-header">
 <h2>Question {{ position }} of {{ total }}</h2>
+<span class="review-domain">{{ answer.domain or "" }}</span>
 {% if answer.was_correct %}<strong class="review-correct">Correct</strong>{% else %}<strong class="review-incorrect">Incorrect</strong>{% endif %}
 </div>
 <p><strong>{{ snapshot.prompt }}</strong></p>
@@ -27,14 +28,12 @@
 <p>Recorded correct answer: <strong>{{ answer.correct_answer }}</strong></p>
 {% endif %}
 {% if snapshot.explanation %}<div class="panel"><h3>Explanation</h3><p>{{ snapshot.explanation }}</p></div>{% endif %}
-{% if answer.domain %}<p>Domain: {{ answer.domain }}</p>{% endif %}
-<div class="review-navigation">
-{% if position > 1 %}<a class="button button-primary" href="/history/attempt/{{ attempt.id }}?question={{ position - 1 }}">Previous</a>{% else %}<span class="button button-disabled">Previous</span>{% endif %}
-<span>{{ position }} / {{ total }}</span>
-{% if position < total %}<a class="button button-primary" href="/history/attempt/{{ attempt.id }}?question={{ position + 1 }}">Next</a>{% else %}<span class="button button-disabled">Next</span>{% endif %}
+<nav class="review-navigation" aria-label="Attempt review navigation">
+{% if position > 1 %}<a class="button button-primary" href="/history/attempt/{{ attempt.id }}?question={{ position - 1 }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>Previous</a>{% else %}<span class="button button-disabled" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>Previous</span>{% endif %}
+<a class="button review-history-button" href="/history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg>History</a>
+{% if position < total %}<a class="button button-primary" href="/history/attempt/{{ attempt.id }}?question={{ position + 1 }}">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></a>{% else %}<span class="button button-disabled" aria-disabled="true">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg></span>{% endif %}
+</nav>
 </div>
-</div>
-<a class="button button-primary" href="/history">Back to History</a>
 </div>
 {% include "_corner_nav.html" %}
 </body></html>
