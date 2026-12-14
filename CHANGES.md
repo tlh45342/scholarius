@@ -1,5 +1,11 @@
 # Scholarius Changes
 
+## 0.0.23 - Assessment Presentation
+
+- Align answer controls and text; emphasize question typography.
+- Hide domain and objective during assessment; retain review metadata.
+- Display Quiz or Test heading and move question counter inside card.
+
 ## 0.0.22 - Question Bank Visual Refinement
 
 - Use consistent vertical action columns in Installed Question Banks.

@@ -3,25 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quiz - Scholarius</title>
+    <title>{{ assessment_mode }} - Scholarius</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body data-theme="{{ theme|default('system') }}">
 
 <div class="container container-wide">
-    <h1>Quiz</h1>
-    <p>Question {{ position }} of {{ total }}</p>
-
-    {% if question.domain %}
-    <div class="note">{{ question.domain }}{% if question.objective %} · {{ question.objective }}{% endif %}</div>
-    {% endif %}
-
-    <form action="/answer" method="post" class="panel">
+    <h1>{{ assessment_mode }}</h1>
+    <form action="/answer" method="post" class="panel assessment-panel">
+        <h2 class="assessment-position">Question {{ position }} of {{ total }}</h2>
         <input type="hidden" name="qid" value="{{ question.qid }}">
 
-        <p class="left-text"><strong>{{ question.prompt }}</strong></p>
+        <p class="assessment-question"><strong>{{ question.prompt }}</strong></p>
 
-        {% if question.question_type == "multiple-choice" %}<p class="field-help"><strong>Select all correct answers.</strong></p>{% endif %}
+        {% if question.question_type == "multiple-choice" %}<p class="assessment-instructions"><strong>Select all correct answers.</strong></p>{% endif %}
         {% for key, value in question.choices.items() %}
         <label class="choice-row">
             <input type="{% if question.question_type == 'multiple-choice' %}checkbox{% else %}radio{% endif %}" name="choice" value="{{ key }}" {% if question.question_type != 'multiple-choice' %}required{% endif %}>

@@ -1618,6 +1618,7 @@ def quiz_ui(request: Request):
         {
             "request": request,
             "question": engine.questions[idx],
+            "assessment_mode": "Test" if SESSIONS[token].get("quiz_mode") == "test" else "Quiz",
             "is_last": idx == len(engine.questions) - 1,
             "position": idx + 1,
             "total": len(engine.questions),
