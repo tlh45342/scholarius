@@ -1,5 +1,11 @@
 # Scholarius Changes
 
+## 0.0.25 - Graceful Recovery
+
+- Explain expired assessment sessions and offer recovery after sign-in.
+- Provide a dedicated continue or cancel screen with confirmation and ownership checks.
+- Preserve completed history and finalize fully answered attempts.
+
 ## 0.0.24 - Persistent Attempt State
 
 - Store one unfinished assessment per user with original questions and submitted answers.

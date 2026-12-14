@@ -118,16 +118,16 @@ def version_endpoint_v1():
 
 
 @app.get("/login", response_class=HTMLResponse)
-def login_page(request: Request, error: str = ""):
+def login_page(request: Request, error: str = "", recovery: bool = False):
     if user_count() == 0:
         return RedirectResponse(url="/setup", status_code=303)
     return templates.TemplateResponse(
-        request, "login.html", {"request": request, "error": error, "version": __version__}
+        request, "login.html", {"request": request, "error": error, "recovery": recovery, "version": __version__}
     )
 
 
 @app.post("/auth/login")
-def auth_login(username: str = Form(...), password: str = Form(...)):
+def auth_login(username: str = Form(...), password: str = Form(...), recovery: bool = Form(False)):
     username = username.strip()
     conn = get_conn()
     row = conn.execute(
@@ -136,7 +136,7 @@ def auth_login(username: str = Form(...), password: str = Form(...)):
     ).fetchone()
     if not row or not verify_password(password, row["password"]):
         conn.close()
-        return RedirectResponse(url="/login?error=Invalid+username+or+password", status_code=303)
+        return RedirectResponse(url="/login?error=Invalid+username+or+password" + ("&recovery=1" if recovery else ""), status_code=303)
 
     # Upgrade old plaintext development passwords after a successful login.
     if not row["password"].startswith("pbkdf2_sha256$"):
@@ -151,7 +151,9 @@ def auth_login(username: str = Form(...), password: str = Form(...)):
         "role": row["role"] or "user",
         "theme": row["theme"] or "light",
     }
-    response = RedirectResponse(url="/", status_code=303)
+    with closing(get_conn()) as conn:
+        unfinished = conn.execute("SELECT 1 FROM active_attempts WHERE username=?", (username,)).fetchone()
+    response = RedirectResponse(url="/attempt/recovery" if unfinished else "/", status_code=303)
     response.set_cookie(key="token", value=token, httponly=True, samesite="lax")
     return response
 
@@ -1618,11 +1620,49 @@ def restore_attempt(token, session):
     return state
 
 
+@app.get("/attempt/recovery", response_class=HTMLResponse)
+def recovery_page(request: Request, confirm: bool = False):
+    session = session_user(request)
+    if not session:
+        return RedirectResponse(url="/login?recovery=1", status_code=303)
+    with closing(get_conn()) as conn:
+        state = attempt_state.load(conn, session["username"])
+        if state is None:
+            return RedirectResponse(url="/", status_code=303)
+        bank = conn.execute("SELECT title FROM quizzes WHERE id=?", (state["quiz_id"],)).fetchone()
+    if state["position"] >= len(state["engine"].questions):
+        return RedirectResponse(url="/results-ui", status_code=303)
+    return templates.TemplateResponse(request, "attempt_recovery.html", {
+        "state": state, "bank": bank["title"] if bank else state["quiz_id"],
+        "mode": "Test" if state["quiz_mode"] == "test" else "Quiz",
+        "total": len(state["engine"].questions), "confirm": confirm,
+        "version": __version__, "is_admin": is_admin(session), "theme": session.get("theme", "system")})
+
+
+@app.post("/attempt/cancel")
+def cancel_attempt(request: Request, attempt_key: str = Form(...)):
+    token, session = current_session(request)
+    if not isinstance(session, dict):
+        return RedirectResponse(url="/login?recovery=1", status_code=303)
+    with closing(get_conn()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        state = attempt_state.load(conn, session["username"])
+        if state is None or state["attempt_key"] != attempt_key:
+            return RedirectResponse(url="/attempt/recovery", status_code=303)
+        if state["position"] >= len(state["engine"].questions):
+            return RedirectResponse(url="/results-ui", status_code=303)
+        conn.execute("DELETE FROM active_attempts WHERE username=? AND attempt_key=?", (session["username"], attempt_key))
+    for key in ("engine", "attempt_key", "saved", "attempt_id", "position"):
+        session.pop(key, None)
+    SESSION_INDEX.pop(token, None)
+    return RedirectResponse(url="/", status_code=303)
+
+
 @app.get("/quiz-ui", response_class=HTMLResponse)
 def quiz_ui(request: Request):
     token, session = current_session(request)
     if not token or not isinstance(session, dict):
-        return RedirectResponse(url="/login", status_code=303)
+        return RedirectResponse(url="/login?recovery=1", status_code=303)
 
     state = restore_attempt(token, session)
     if state is None:
@@ -1656,7 +1696,7 @@ def quiz_ui(request: Request):
 async def answer(request: Request):
     token, session = current_session(request)
     if not token or not isinstance(session, dict):
-        return RedirectResponse(url="/login", status_code=303)
+        return RedirectResponse(url="/login?recovery=1", status_code=303)
     form = await request.form()
     with closing(get_conn()) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -1683,7 +1723,7 @@ async def answer(request: Request):
 def results_ui(request: Request):
     token, session = current_session(request)
     if not token or not isinstance(session, dict):
-        return RedirectResponse(url="/login", status_code=303)
+        return RedirectResponse(url="/login?recovery=1", status_code=303)
 
     with closing(get_conn()) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")

@@ -22,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert client.post("/answer",data=data,follow_redirects=False).status_code==303
     client.post("/answer",data=data,follow_redirects=False)
     main.SESSIONS.clear();main.SESSION_INDEX.clear()
-    assert client.get("/quiz-ui",follow_redirects=False).headers["location"]=="/login"
+    assert client.get("/quiz-ui",follow_redirects=False).headers["location"]=="/login?recovery=1"
     main.SESSIONS["new"]={"username":"alice","role":"user"}
     client.cookies.set("token","new")
     assert "Question 2 of 2" in client.get("/quiz-ui").text

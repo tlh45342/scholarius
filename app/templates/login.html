@@ -10,13 +10,16 @@
 
 <main class="container auth-container">
     <h1>Scholarius</h1>
-    <p>Sign in to continue.</p>
+    {% if recovery %}
+    <p>Your session has ended. Sign in again to recover any saved assessment progress. An answer not successfully submitted may need to be entered again.</p>
+    {% else %}<p>Sign in to continue.</p>{% endif %}
 
     {% if error %}
     <div class="alert alert-error">{{ error }}</div>
     {% endif %}
 
     <form action="/auth/login" method="post">
+        <input type="hidden" name="recovery" value="{{ 1 if recovery else 0 }}">
         <div class="form-group">
             <label for="username">Username</label>
             <input

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Unfinished {{ mode }} - Scholarius</title><link rel="stylesheet" href="/static/style.css"></head>
+<body data-theme="{{ theme }}"><main class="container">
+<h1>Unfinished {{ mode }}</h1>
+<p>Your submitted progress has been saved.</p>
+<section class="panel recovery-panel">
+<h2>{{ bank }}</h2>
+<p>{{ state.position }} of {{ total }} questions answered</p>
+{% if confirm %}
+<p>Cancel this {{ mode|lower }}? Your unfinished answers will be discarded. Completed history will not be affected.</p>
+<form method="post" action="/attempt/cancel"><input type="hidden" name="attempt_key" value="{{ state.attempt_key }}"><button class="button button-danger" type="submit">Confirm cancellation</button></form>
+<a class="button button-primary" href="/attempt/recovery">Keep attempt</a>
+{% else %}
+<a class="button button-primary" href="/quiz-ui">Continue {{ mode }}</a>
+<a class="button button-danger" href="/attempt/recovery?confirm=1">Cancel {{ mode }}</a>
+{% endif %}
+</section></main>{% include "_corner_nav.html" %}</body></html>
