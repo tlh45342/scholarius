@@ -1,5 +1,10 @@
 # Scholarius Changes
 
+## 0.0.21 - Review Reading Flow
+
+- Place the domain immediately above the question, with smaller muted text.
+- Preserve left alignment and the question counter layout.
+
 ## 0.0.20 - Account Menu and Review Layout
 
 - Move domain below the left-aligned question and align historical notices.

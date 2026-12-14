@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "Incorrect" in first.text and "question=2" in first.text
     assert "question=0" not in first.text
     assert 'class="review-domain">Domain: Domain</p>' in first.text
-    assert first.text.index('class="review-question"') < first.text.index('class="review-domain"')
+    assert first.text.index('class="review-domain"') < first.text.index('class="review-question"')
     assert 'aria-label="Account menu"' in first.text
     assert 'alice &middot; User' in first.text
     assert 'class="button review-history-button" href="/history?bank=q"' in first.text

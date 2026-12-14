@@ -1162,7 +1162,8 @@ body[data-theme="dark"] .history-attempt-row.selected { background: #254a70; col
 
 .review-header { grid-template-columns:minmax(0,1fr) auto; }
 .review-question, .review-domain, .review-notice { text-align:left; }
-.review-domain { margin:.35rem 0 1rem; font-size:.9rem; grid-row:auto; grid-column:auto; }
+.review-domain { margin:1rem 0 .25rem; font-size:.85rem; opacity:.8; grid-row:auto; grid-column:auto; }
+.review-question { margin-top:0; }
 .account-menu { position:relative; }
 .account-menu summary { list-style:none; cursor:pointer; }
 .account-menu summary::-webkit-details-marker { display:none; }

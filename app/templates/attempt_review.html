@@ -11,8 +11,8 @@
 <h2>Question {{ position }} of {{ total }}</h2>
 {% if answer.was_correct %}<strong class="review-correct">Correct</strong>{% else %}<strong class="review-incorrect">Incorrect</strong>{% endif %}
 </div>
-<p class="review-question"><strong>{{ snapshot.prompt }}</strong></p>
 {% if answer.domain %}<p class="review-domain">Domain: {{ answer.domain }}</p>{% endif %}
+<p class="review-question"><strong>{{ snapshot.prompt }}</strong></p>
 {% if not historical %}<p class="review-notice">Historical question snapshot unavailable. {% if snapshot.choices %}Showing the current bank's question text and choices; they may have changed since this attempt.{% else %}The question may have been removed or its bank is unavailable.{% endif %} Recorded answers and correctness are preserved.</p>{% endif %}
 {% if snapshot.choices %}
 <div class="review-choices">
