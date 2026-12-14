@@ -23,14 +23,14 @@
 {% for a in attempts %}
 <tr class="history-attempt-row" data-attempt-id="{{ a.id }}">
 <td><input type="radio" name="selected_attempt" value="{{ a.id }}" aria-label="Select attempt {{ a.id }}"></td>
-<td>{{ a.completed_at }}</td><td>{{ a.title }}</td><td>{{ a.mode|title }}</td><td>{{ a.score }} / {{ a.question_count }}</td>
+<td>{{ a.completed_at|history_datetime }}</td><td>{{ a.title }}</td><td>{{ a.mode|title }}</td><td>{{ a.score }} / {{ a.question_count }}</td>
 </tr>
 {% endfor %}
 </tbody></table>
 <div class="history-attempt-actions">
-<button type="button" id="review-selected-attempt" disabled>Review selected attempt</button>
-<button type="button" id="clear-attempt-selection" disabled>Clear selection</button>
-<button type="submit" id="delete-selected-attempt" disabled>Delete selected attempt</button>
+<button type="button" class="button button-primary" id="review-selected-attempt" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg>Review selected attempt</button>
+<button type="button" class="button button-secondary" id="clear-attempt-selection" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear selection</button>
+<button type="submit" class="button button-danger" id="delete-selected-attempt" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Delete selected attempt</button>
 </div>
 </form>
 <script>
@@ -69,7 +69,5 @@
 </script>
 {% else %}<p>No attempts yet.</p>{% endif %}
 </div>
-    <a class="card-corner-icon" href="/"
-       aria-label="Home" title="Home">⌂</a>
 </div>{% include "_corner_nav.html" %}
 </body></html>

@@ -1,5 +1,11 @@
 # Scholarius Changes
 
+## 0.0.18 - Attempt History Refinement
+
+- Remove redundant Home control from History.
+- Format attempt timestamps for readability, labeling timezone-aware dates in UTC.
+- Center and style review, clear and delete actions with icons.
+
 ## 0.0.17 - Attempt Review Refinement
 
 - Group Previous, History and Next in a centered icon-and-label navigation row.

@@ -33,6 +33,10 @@ with tempfile.TemporaryDirectory() as tmp:
     client.cookies.set("token","review-alice")
     history = client.get("/history")
     assert history.status_code == 200 and "Review selected attempt" in history.text
+    assert history.text.count('aria-label="Home"') == 1
+    assert 'class="button button-danger" id="delete-selected-attempt" disabled' in history.text
+    assert main.history_datetime("2026-12-14T07:04:00+00:00") == "Dec 14, 2026 07:04 UTC"
+    assert main.history_datetime("today") == "today"
     first = client.get("/history/attempt/1")
     assert first.status_code == 200 and "Question 1 of 2" in first.text
     assert "Original question" in first.text and "Explanation text" in first.text

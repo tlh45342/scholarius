@@ -29,6 +29,20 @@ QTI_DIR = BASE_DIR / "qti"
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
+def history_datetime(value):
+    if not value:
+        return "Unknown"
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (ValueError, TypeError, AttributeError):
+        return value
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(timezone.utc)
+    return f"{dt:%b} {dt.day}, {dt:%Y %H:%M}" + (" UTC" if dt.tzinfo is not None else "")
+
+templates.env.filters["history_datetime"] = history_datetime
+
+
 SESSIONS = {}
 SESSION_INDEX = {}
 
