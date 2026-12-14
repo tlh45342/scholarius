@@ -12,6 +12,7 @@
     <h1>{{ assessment_mode }}</h1>
     <form action="/answer" method="post" class="panel assessment-panel">
         <h2 class="assessment-position">Question {{ position }} of {{ total }}</h2>
+        <input type="hidden" name="attempt_key" value="{{ attempt_key }}">
         <input type="hidden" name="qid" value="{{ question.qid }}">
 
         <p class="assessment-question"><strong>{{ question.prompt }}</strong></p>

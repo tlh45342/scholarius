@@ -1,4 +1,5 @@
 from pathlib import Path
+from contextlib import closing
 import json
 from datetime import datetime, timezone
 import re
@@ -15,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 from app.auth import hash_password, verify_password
 from app.db import get_conn, init_db
 from app.engine import QuizEngine
+from app import attempt_state
 from app.parser_qti import load_qti_bank
 from app.selector import build_test, largest_remainder_counts
 from app.version import PRODUCT_NAME, __version__, version_info
@@ -86,10 +88,13 @@ def user_count():
 def root(request: Request):
     session = session_user(request)
     if session:
+        with closing(get_conn()) as conn:
+            unfinished = conn.execute("SELECT 1 FROM active_attempts WHERE username=?", (session["username"],)).fetchone() is not None
         return templates.TemplateResponse(
             request,
             "home.html",
             {
+                "unfinished": unfinished,
                 "request": request,
                 "username": session.get("username", "unknown"),
                 "display_name": session.get("display_name") or session.get("username", "unknown"),
@@ -1593,18 +1598,36 @@ def start_quiz(
         "selection_warnings": selection.warnings,
         "saved": False,
     })
-    SESSIONS[token] = updated_session
+    with closing(get_conn()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        existing = attempt_state.load(conn, username)
+        if existing is None:
+            attempt_state.create(conn, username, uuid.uuid4().hex, updated_session)
+    SESSIONS[token] = dict(session)
+    SESSIONS[token].pop("engine", None)
     SESSION_INDEX[token] = 0
     return RedirectResponse(url="/quiz-ui", status_code=303)
 
 
+def restore_attempt(token, session):
+    with closing(get_conn()) as conn, conn:
+        state = attempt_state.load(conn, session["username"])
+    if state is not None:
+        session.update(state)
+        SESSION_INDEX[token] = state["position"]
+    return state
+
+
 @app.get("/quiz-ui", response_class=HTMLResponse)
 def quiz_ui(request: Request):
-    token, _ = current_session(request)
-    if not token:
+    token, session = current_session(request)
+    if not token or not isinstance(session, dict):
         return RedirectResponse(url="/login", status_code=303)
 
-    engine = get_engine(token)
+    state = restore_attempt(token, session)
+    if state is None:
+        return RedirectResponse(url="/", status_code=303)
+    engine = state["engine"]
     if not engine:
         return HTMLResponse("<h2>No quiz selected</h2><a href='/'>Go Home</a>")
 
@@ -1618,6 +1641,7 @@ def quiz_ui(request: Request):
         {
             "request": request,
             "question": engine.questions[idx],
+            "attempt_key": session.get("attempt_key", ""),
             "assessment_mode": "Test" if SESSIONS[token].get("quiz_mode") == "test" else "Quiz",
             "is_last": idx == len(engine.questions) - 1,
             "position": idx + 1,
@@ -1630,62 +1654,76 @@ def quiz_ui(request: Request):
 
 @app.post("/answer")
 async def answer(request: Request):
-    token, _ = current_session(request)
-    if not token:
+    token, session = current_session(request)
+    if not token or not isinstance(session, dict):
         return RedirectResponse(url="/login", status_code=303)
-
-    engine = get_engine(token)
-    if not engine:
-        return HTMLResponse("<h2>No quiz session</h2>", status_code=400)
-
     form = await request.form()
-    qid = str(form.get("qid", ""))
-    choices = [str(value) for value in form.getlist("choice") if str(value)]
-    marked = form.get("marked") is not None
-    question = next((item for item in engine.questions if item.qid == qid), None)
-    if question is None or not choices:
-        return HTMLResponse("<h2>Select an answer before continuing.</h2>", status_code=400)
-    selected = choices if question.question_type == "multiple-choice" else choices[0]
-    engine.answer(qid, selected, marked=marked)
-    SESSION_INDEX[token] = SESSION_INDEX.get(token, 0) + 1
+    with closing(get_conn()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        state = attempt_state.load(conn, session["username"])
+        if state is None:
+            return RedirectResponse(url="/", status_code=303)
+        engine = state["engine"]
+        idx = state["position"]
+        if form.get("attempt_key") != state["attempt_key"] or idx >= len(engine.questions):
+            return RedirectResponse(url="/quiz-ui", status_code=303)
+        question = engine.questions[idx]
+        choices = [str(v) for v in form.getlist("choice")]
+        if form.get("qid") != question.qid:
+            return RedirectResponse(url="/quiz-ui", status_code=303)
+        if not choices or any(v not in question.choices for v in choices) or (question.question_type != "multiple-choice" and len(choices) != 1):
+            return HTMLResponse("<h2>Select a valid answer before continuing.</h2><a href='/quiz-ui'>Return to question</a>", status_code=400)
+        engine.answer(question.qid, choices if question.question_type == "multiple-choice" else choices[0], marked=form.get("marked") is not None)
+        if not attempt_state.checkpoint(conn, session["username"], state["attempt_key"], idx, state):
+            return RedirectResponse(url="/quiz-ui", status_code=303)
     return RedirectResponse(url="/quiz-ui", status_code=303)
 
 
 @app.get("/results-ui", response_class=HTMLResponse)
 def results_ui(request: Request):
     token, session = current_session(request)
-    if not token or not isinstance(session, dict) or "engine" not in session:
+    if not token or not isinstance(session, dict):
         return RedirectResponse(url="/login", status_code=303)
 
-    engine = session["engine"]
-    if not session.get("saved"):
-        now = datetime.now(timezone.utc).isoformat()
-        conn = get_conn()
-        cur = conn.execute(
-            """INSERT INTO attempts (username, quiz_id, timestamp, completed_at, mode, selection_mode, score, question_count)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-            (session.get("username", "unknown"), session.get("quiz_id"), now, now,
-             session.get("quiz_mode", "quiz"), session.get("selection_mode", "random"),
-             engine.score(), len(engine.questions)),
-        )
-        attempt_id = cur.lastrowid
-        for question, row in zip(engine.questions, engine.answer_rows()):
-            snapshot = json.dumps({
-                "prompt": question.prompt, "choices": question.choices,
-                "explanation": question.explanation,
-                "question_type": question.question_type,
-            })
-            conn.execute(
-                """INSERT INTO attempt_answers
-                   (attempt_id, username, quiz_id, question_id, domain, objective, selected_answer, correct_answer, was_correct, marked_for_review, answered_at, question_snapshot)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (attempt_id, session.get("username", "unknown"), session.get("quiz_id"), row["question_id"],
-                 row["domain"], row["objective"], row["selected_answer"], row["correct_answer"],
-                 int(row["was_correct"]), int(row["marked_for_review"]), now, snapshot),
+    with closing(get_conn()) as conn, conn:
+        conn.execute("BEGIN IMMEDIATE")
+        state = attempt_state.load(conn, session["username"])
+        if state is None:
+            if not session.get("saved") or "engine" not in session:
+                return RedirectResponse(url="/", status_code=303)
+            engine = session["engine"]
+        else:
+            session.update(state)
+            engine = state["engine"]
+            if state["position"] < len(engine.questions):
+                return RedirectResponse(url="/quiz-ui", status_code=303)
+            now = datetime.now(timezone.utc).isoformat()
+            cur = conn.execute(
+                """INSERT INTO attempts (username, quiz_id, timestamp, completed_at, mode, selection_mode, score, question_count)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (session.get("username", "unknown"), session.get("quiz_id"), session.get("started_at", now), now,
+                 session.get("quiz_mode", "quiz"), session.get("selection_mode", "random"),
+                 engine.score(), len(engine.questions)),
             )
-        conn.commit(); conn.close()
-        session["saved"] = True
-        session["attempt_id"] = attempt_id
+            attempt_id = cur.lastrowid
+            for question, row in zip(engine.questions, engine.answer_rows()):
+                snapshot = json.dumps({
+                    "prompt": question.prompt, "choices": question.choices,
+                    "explanation": question.explanation,
+                    "question_type": question.question_type,
+                })
+                conn.execute(
+                    """INSERT INTO attempt_answers
+                       (attempt_id, username, quiz_id, question_id, domain, objective, selected_answer, correct_answer, was_correct, marked_for_review, answered_at, question_snapshot)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (attempt_id, session.get("username", "unknown"), session.get("quiz_id"), row["question_id"],
+                     row["domain"], row["objective"], row["selected_answer"], row["correct_answer"],
+                     int(row["was_correct"]), int(row["marked_for_review"]), now, snapshot),
+                )
+            conn.execute("DELETE FROM active_attempts WHERE username=? AND attempt_key=?", (session["username"], state["attempt_key"]))
+            conn.commit()
+            session["saved"] = True
+            session["attempt_id"] = attempt_id
     return templates.TemplateResponse(
         request,
         "results.html",

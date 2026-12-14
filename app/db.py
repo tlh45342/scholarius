@@ -58,5 +58,9 @@ def init_db():
     _add_column(conn, "attempt_answers", "question_snapshot TEXT")
     cur.execute("""CREATE INDEX IF NOT EXISTS idx_attempt_answers_user_quiz ON attempt_answers(username, quiz_id)""")
     cur.execute("""CREATE INDEX IF NOT EXISTS idx_attempt_answers_question ON attempt_answers(username, quiz_id, question_id)""")
+    cur.execute("""CREATE TABLE IF NOT EXISTS active_attempts (
+        username TEXT PRIMARY KEY, attempt_key TEXT NOT NULL UNIQUE,
+        started_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+        position INTEGER NOT NULL, payload TEXT NOT NULL)""")
     conn.commit()
     conn.close()

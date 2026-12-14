@@ -14,9 +14,13 @@
         <p class="home-subtitle">Personal quizzes, tests, and focused review.</p>
 
         <nav class="home-actions" aria-label="Scholarius actions">
+            {% if unfinished %}
+            <a class="home-button home-button-primary" href="/quiz-ui">Resume Unfinished Attempt</a>
+            {% else %}
             <a class="home-button home-button-primary" href="/quiz-select">
                 Take Quiz / Test
             </a>
+            {% endif %}
 
             {% if is_admin %}
             <a class="home-button home-button-primary" href="/qb-manage">

@@ -1,5 +1,11 @@
 # Scholarius Changes
 
+## 0.0.24 - Persistent Attempt State
+
+- Store one unfinished assessment per user with original questions and submitted answers.
+- Restore progress on the assessment route after login; reject stale submissions.
+- Complete history and remove checkpoint in one transaction.
+
 ## 0.0.23 - Assessment Presentation
 
 - Align answer controls and text; emphasize question typography.
