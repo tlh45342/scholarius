@@ -1,5 +1,11 @@
 # Scholarius Changes
 
+## 0.0.20 - Account Menu and Review Layout
+
+- Move domain below the left-aligned question and align historical notices.
+- Replace settings gear with an account menu showing identity, role, profile and sign out.
+- Use POST for sign out.
+
 ## 0.0.19 - Performance Statistics
 
 - Separate attempt history and bank-specific performance statistics.

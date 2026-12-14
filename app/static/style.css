@@ -1159,3 +1159,18 @@ body[data-theme="dark"] .history-attempt-row.selected { background: #254a70; col
 .domain-accuracy { display:flex; align-items:center; gap:.5rem; }
 .domain-accuracy progress { width:100%; min-width:3rem; accent-color:#0d609e; }
 .domain-accuracy span { min-width:3.5rem; text-align:right; }
+
+.review-header { grid-template-columns:minmax(0,1fr) auto; }
+.review-question, .review-domain, .review-notice { text-align:left; }
+.review-domain { margin:.35rem 0 1rem; font-size:.9rem; grid-row:auto; grid-column:auto; }
+.account-menu { position:relative; }
+.account-menu summary { list-style:none; cursor:pointer; }
+.account-menu summary::-webkit-details-marker { display:none; }
+.account-menu summary svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.account-popup { position:absolute; bottom:calc(100% + 10px); left:0; min-width:200px; max-width:calc(100vw - 90px); padding:.75rem; background:var(--surface,#fff); color:var(--text,#182838); border:1px solid var(--border,#a0aab6); border-radius:10px; box-shadow:0 6px 24px #0003; text-align:left; z-index:100; overflow-wrap:anywhere; }
+.account-popup strong,.account-popup span { display:block; }
+.account-popup span { font-size:.85rem; margin:.25rem 0 .6rem; }
+.account-popup a,.account-popup button { display:block; width:100%; text-align:left; padding:.6rem; border:0; border-radius:5px; background:transparent; color:inherit; font:inherit; cursor:pointer; text-decoration:none; box-sizing:border-box; }
+.account-popup form { margin:0; }
+.account-popup a:hover,.account-popup button:hover { background:#8294a326; }
+body[data-theme="dark"] .account-popup { background:#182838; color:#fff; }

@@ -59,6 +59,14 @@ def session_user(request: Request):
     return session if isinstance(session, dict) else None
 
 
+def account_context(request: Request):
+    request.state.account = session_user(request)
+    return {}
+
+
+templates.context_processors.append(account_context)
+
+
 def redirect_to_login():
     return RedirectResponse(url="/login", status_code=303)
 
@@ -143,7 +151,7 @@ def auth_login(username: str = Form(...), password: str = Form(...)):
     return response
 
 
-@app.get("/logout")
+@app.post("/logout")
 def logout(request: Request):
     token, _ = current_session(request)
     if token:

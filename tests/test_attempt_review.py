@@ -55,7 +55,10 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "Your answer" in first.text and "Correct answer" in first.text
     assert "Incorrect" in first.text and "question=2" in first.text
     assert "question=0" not in first.text
-    assert 'class="review-domain">Domain</span>' in first.text
+    assert 'class="review-domain">Domain: Domain</p>' in first.text
+    assert first.text.index('class="review-question"') < first.text.index('class="review-domain"')
+    assert 'aria-label="Account menu"' in first.text
+    assert 'alice &middot; User' in first.text
     assert 'class="button review-history-button" href="/history?bank=q"' in first.text
     assert 'aria-disabled="true"' in first.text
     assert "<span>1 / 2</span>" not in first.text
@@ -68,4 +71,8 @@ with tempfile.TemporaryDirectory() as tmp:
     c=connect()
     assert c.execute("SELECT COUNT(*) FROM attempt_answers").fetchone()[0] == 4
     c.close()
+    response = client.post("/logout",follow_redirects=False)
+    assert response.status_code == 303 and response.headers["location"] == "/login"
+    assert "review-alice" not in main.SESSIONS
+    assert client.get("/history",follow_redirects=False).status_code == 303
     print("PASS: review navigation, snapshots, explanation, correctness, ownership, read-only")
