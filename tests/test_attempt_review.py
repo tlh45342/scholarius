@@ -26,6 +26,9 @@ with tempfile.TemporaryDirectory() as tmp:
     c.execute("INSERT INTO attempt_answers VALUES(1,1,'alice','Domain',0,0,'Q1','A','B',?)",(snap,))
     c.execute("INSERT INTO attempt_answers VALUES(2,1,'alice','Domain',1,0,'Q2','B','B',?)",(snap,))
     c.execute("INSERT INTO attempt_answers VALUES(3,2,'bob','Domain',1,0,'Q3','B','B',?)",(snap,))
+    c.execute("INSERT INTO quizzes VALUES('other','Other bank',NULL)")
+    c.execute("INSERT INTO attempts VALUES(3,'alice','other','test',1,1,'today','today')")
+    c.execute("INSERT INTO attempt_answers VALUES(4,3,'alice','Other domain',1,0,'Q4','B','B',?)",(snap,))
     c.commit();c.close()
     main.get_conn = connect
     main.SESSIONS["review-alice"] = {"username":"alice","role":"user"}
@@ -37,6 +40,15 @@ with tempfile.TemporaryDirectory() as tmp:
     assert 'class="button button-danger" id="delete-selected-attempt" disabled' in history.text
     assert main.history_datetime("2026-12-14T07:04:00+00:00") == "Dec 14, 2026 07:04 UTC"
     assert main.history_datetime("today") == "today"
+    assert "Performance by domain" not in history.text
+    assert "Other bank" in history.text
+    filtered = client.get("/history?bank=q").text
+    assert 'data-attempt-id="3"' not in filtered
+    stats = client.get("/statistics?bank=q").text
+    assert "Other domain" not in stats and "50.0%" in stats
+    assert "Other domain" in client.get("/statistics").text
+    assert "No recorded answers" in client.get("/statistics?bank=missing").text
+    assert TestClient(main.app).get("/statistics",follow_redirects=False).status_code == 303
     first = client.get("/history/attempt/1")
     assert first.status_code == 200 and "Question 1 of 2" in first.text
     assert "Original question" in first.text and "Explanation text" in first.text
@@ -44,7 +56,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert "Incorrect" in first.text and "question=2" in first.text
     assert "question=0" not in first.text
     assert 'class="review-domain">Domain</span>' in first.text
-    assert 'class="button review-history-button" href="/history"' in first.text
+    assert 'class="button review-history-button" href="/history?bank=q"' in first.text
     assert 'aria-disabled="true"' in first.text
     assert "<span>1 / 2</span>" not in first.text
     second = client.get("/history/attempt/1?question=2")
@@ -54,6 +66,6 @@ with tempfile.TemporaryDirectory() as tmp:
     assert client.get("/history/attempt/2").status_code == 404
     assert TestClient(main.app).get("/history/attempt/1",follow_redirects=False).status_code == 303
     c=connect()
-    assert c.execute("SELECT COUNT(*) FROM attempt_answers").fetchone()[0] == 3
+    assert c.execute("SELECT COUNT(*) FROM attempt_answers").fetchone()[0] == 4
     c.close()
     print("PASS: review navigation, snapshots, explanation, correctness, ownership, read-only")

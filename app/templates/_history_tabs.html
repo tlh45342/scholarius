@@ -1,0 +1,11 @@
+<nav class="history-tabs" aria-label="History and statistics">
+<a class="button {{ 'review-history-button' if active_page == 'history' else 'button-secondary' }}" href="/history{% if bank %}?bank={{ bank|urlencode }}{% endif %}" {% if active_page == 'history' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg>History</a>
+<a id="history-statistics-link" class="button {{ 'review-history-button' if active_page == 'statistics' else 'button-secondary' }}" href="/statistics{% if bank %}?bank={{ bank|urlencode }}{% endif %}" {% if active_page == 'statistics' %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16V9m5 7V4m5 12v-5"/></svg>Statistics</a>
+</nav>
+<form class="history-bank-filter" method="get" action="{{ '/history' if active_page == 'history' else '/statistics' }}">
+<label for="history-bank">Question bank</label>
+<select id="history-bank" name="bank">
+{% if active_page == 'history' %}<option value="">All question banks</option>{% endif %}
+{% for b in banks %}<option value="{{ b.id }}" {% if b.id == bank %}selected{% endif %}>{{ b.title }}</option>{% endfor %}
+</select><button class="button button-primary" type="submit">Apply</button>
+</form>

@@ -1,5 +1,11 @@
 # Scholarius Changes
 
+## 0.0.19 - Performance Statistics
+
+- Separate attempt history and bank-specific performance statistics.
+- Carry reviewed bank context into history and statistics.
+- Add bank filters and domain accuracy bars.
+
 ## 0.0.18 - Attempt History Refinement
 
 - Remove redundant Home control from History.

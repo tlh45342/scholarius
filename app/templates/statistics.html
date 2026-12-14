@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance Statistics - Scholarius</title><link rel="stylesheet" href="/static/style.css"></head>
+<body data-theme="{{ theme|default('system') }}">
+<div class="container container-wide history-container">
+<h1>Performance Statistics</h1><p>Progress for {{ username }}</p>
+{% include "_history_tabs.html" %}
+{% if summary.seen %}
+<div class="history-summary">
+<div class="stat-card"><strong>{{ summary.seen }}</strong><span>Answers</span></div>
+<div class="stat-card"><strong>{{ summary.correct or 0 }}</strong><span>Correct</span></div>
+<div class="stat-card"><strong>{{ summary.missed or 0 }}</strong><span>Missed</span></div>
+<div class="stat-card"><strong>{{ summary.accuracy }}%</strong><span>Accuracy</span></div>
+</div>
+<div class="panel"><h2>Performance by domain</h2>
+<p>Marked for review: {{ summary.marked or 0 }}</p>
+<table class="quiz-table"><thead><tr><th>Domain</th><th>Seen</th><th>Correct</th><th>Accuracy</th></tr></thead><tbody>
+{% for d in domains %}<tr><td>{{ d.domain }}</td><td>{{ d.seen }}</td><td>{{ d.correct or 0 }}</td><td><div class="domain-accuracy"><progress max="100" value="{{ d.accuracy or 0 }}" aria-label="{{ d.domain }} accuracy"></progress><span>{{ d.accuracy or 0 }}%</span></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="panel"><p>No recorded answers for this question bank.</p></div>{% endif %}
+</div>{% include "_corner_nav.html" %}</body></html>

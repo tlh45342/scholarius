@@ -1217,35 +1217,70 @@ async def import_quiz(
     return RedirectResponse(url=f"/qb-manage/list?message={message}", status_code=303)
 
 
-@app.get("/history", response_class=HTMLResponse)
-def history_page(request: Request):
-    _, session = current_session(request)
-    if not isinstance(session, dict):
-        return RedirectResponse(url="/login", status_code=303)
-    username = session.get("username", "unknown")
-    conn = get_conn()
-    attempts = conn.execute(
-        """SELECT a.id, a.quiz_id, COALESCE(q.title, a.quiz_id) AS title, a.mode, a.score,
-                  a.question_count, COALESCE(a.completed_at, a.timestamp) AS completed_at
+def history_banks(conn, username):
+    return conn.execute(
+        """SELECT a.quiz_id AS id, COALESCE(q.title,a.quiz_id) AS title
            FROM attempts a LEFT JOIN quizzes q ON q.id=a.quiz_id
-           WHERE a.username=? ORDER BY a.id DESC LIMIT 50""", (username,)
-    ).fetchall()
-    domains = conn.execute(
-        """SELECT COALESCE(domain, 'Unclassified') AS domain, COUNT(*) AS seen,
-                  SUM(was_correct) AS correct, ROUND(100.0*SUM(was_correct)/COUNT(*),1) AS accuracy
-           FROM attempt_answers WHERE username=? GROUP BY COALESCE(domain, 'Unclassified') ORDER BY domain""",
+           WHERE a.username=? GROUP BY a.quiz_id,q.title ORDER BY MAX(a.id) DESC""",
         (username,),
     ).fetchall()
-    summary = conn.execute(
-        """SELECT COUNT(*) AS seen, SUM(was_correct) AS correct,
-                  SUM(CASE WHEN was_correct=0 THEN 1 ELSE 0 END) AS missed,
-                  SUM(marked_for_review) AS marked
-           FROM attempt_answers WHERE username=?""", (username,)
-    ).fetchone()
-    conn.close()
-    return templates.TemplateResponse(request, "history.html", {
-        "request": request, "attempts": attempts, "domains": domains, "summary": summary,
-        "username": username, "version": __version__, "is_admin": is_admin(session),
+
+
+@app.get("/history", response_class=HTMLResponse)
+def history_page(request: Request, bank: str = ""):
+    session = session_user(request)
+    if not session:
+        return redirect_to_login()
+    username = session.get("username", "unknown")
+    conn = get_conn()
+    try:
+        banks = history_banks(conn, username)
+        attempts = conn.execute(
+            """SELECT a.id,a.quiz_id,COALESCE(q.title,a.quiz_id) AS title,a.mode,a.score,
+                      a.question_count,COALESCE(a.completed_at,a.timestamp) AS completed_at
+               FROM attempts a LEFT JOIN quizzes q ON q.id=a.quiz_id
+               WHERE a.username=? AND (?='' OR a.quiz_id=?) ORDER BY a.id DESC LIMIT 50""",
+            (username,bank,bank),
+        ).fetchall()
+    finally:
+        conn.close()
+    return templates.TemplateResponse(request,"history.html",{
+        "attempts":attempts,"banks":banks,"bank":bank,"username":username,
+        "version":__version__,"is_admin":is_admin(session),"active_page":"history",
+    })
+
+
+@app.get("/statistics", response_class=HTMLResponse)
+def statistics_page(request: Request, bank: str = ""):
+    session = session_user(request)
+    if not session:
+        return redirect_to_login()
+    username = session.get("username","unknown")
+    conn = get_conn()
+    try:
+        banks = history_banks(conn,username)
+        if not bank and banks:
+            bank = banks[0]["id"]
+        scope = """ FROM attempt_answers r JOIN attempts a ON a.id=r.attempt_id
+                    WHERE a.username=? AND r.username=? AND a.quiz_id=?"""
+        args = (username,username,bank)
+        domains = conn.execute(
+            """SELECT COALESCE(NULLIF(r.domain,''),'Unclassified') AS domain,
+                      COUNT(*) AS seen,SUM(r.was_correct) AS correct,
+                      ROUND(100.0*SUM(r.was_correct)/COUNT(*),1) AS accuracy"""
+            + scope + " GROUP BY 1 ORDER BY 1",args).fetchall()
+        summary = conn.execute(
+            """SELECT COUNT(*) AS seen,SUM(r.was_correct) AS correct,
+                      SUM(CASE WHEN r.was_correct=0 THEN 1 ELSE 0 END) AS missed,
+                      SUM(r.marked_for_review) AS marked,
+                      ROUND(100.0*SUM(r.was_correct)/NULLIF(COUNT(*),0),1) AS accuracy"""
+            + scope,args).fetchone()
+    finally:
+        conn.close()
+    return templates.TemplateResponse(request,"statistics.html",{
+        "banks":banks,"bank":bank,"domains":domains,"summary":summary,
+        "username":username,"version":__version__,"is_admin":is_admin(session),
+        "active_page":"statistics",
     })
 
 

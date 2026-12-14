@@ -45,7 +45,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert [r[0] for r in conn.execute('SELECT id FROM attempts ORDER BY id')] == [2,3]
     assert [r[0] for r in conn.execute('SELECT id FROM attempt_answers ORDER BY id')] == [2,3]
     conn.close()
-    page = client.get('/history')
+    page = client.get('/statistics?bank=q')
     assert '1</strong><span>Answers' in page.text, page.text[:1000]
     anonymous = TestClient(main.app)
     assert anonymous.post('/history/attempt/2/delete',follow_redirects=False).status_code == 303

@@ -1147,3 +1147,15 @@ body[data-theme="dark"] .history-attempt-row.selected { background: #254a70; col
 .history-attempt-actions .button-secondary { border-color:var(--border); }
 .history-attempt-actions svg { width:1.1em; height:1.1em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .history-attempt-actions .button:disabled { opacity:.45; cursor:not-allowed; }
+
+.history-tabs { display:flex; justify-content:center; gap:.5rem; margin:1rem 0; }
+.history-tabs .button { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; width:9rem; margin:0; }
+.history-tabs .review-history-button { background:#173f60; color:white; }
+.history-tabs svg { width:1.1em; height:1.1em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.history-bank-filter { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.75rem; margin:1rem 0; }
+.history-bank-filter label { margin:0; }
+.history-bank-filter select { width:auto; max-width:100%; }
+.history-bank-filter .button { width:auto; margin:0; border:0; cursor:pointer; }
+.domain-accuracy { display:flex; align-items:center; gap:.5rem; }
+.domain-accuracy progress { width:100%; min-width:3rem; accent-color:#0d609e; }
+.domain-accuracy span { min-width:3.5rem; text-align:right; }
