@@ -1,5 +1,11 @@
 # Scholarius Changes
 
+## 0.0.22 - Question Bank Visual Refinement
+
+- Use consistent vertical action columns in Installed Question Banks.
+- Align Import Bank with the heading and use dark blue for Export.
+- Deepen the light theme background gradient while preserving dark theme colors.
+
 ## 0.0.21 - Review Reading Flow
 
 - Place the domain immediately above the question, with smaller muted text.

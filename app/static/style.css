@@ -815,8 +815,8 @@ body,
 
 :root {
     color-scheme: light;
-    --page-top: #e5edf5;
-    --page-bottom: #ccd9e6;
+    --page-top: #e0eaf6;
+    --page-bottom: #b9cde2;
     --page-glow: rgba(255, 255, 255, 0.91);
     --surface: #ffffff;
     --surface-soft: #f5f8fb;
@@ -1175,3 +1175,20 @@ body[data-theme="dark"] .history-attempt-row.selected { background: #254a70; col
 .account-popup form { margin:0; }
 .account-popup a:hover,.account-popup button:hover { background:#8294a326; }
 body[data-theme="dark"] .account-popup { background:#182838; color:#fff; }
+
+/* Installed bank list: stable action column independent of title length. */
+.installed-banks .panel-heading-row { align-items:center; margin-bottom:.5rem; gap:1rem; }
+.installed-banks .panel-heading-row h1 { margin:0; text-align:left; }
+.installed-banks-description { text-align:left; margin-top:0; }
+.installed-banks .bank-action-row { display:grid; grid-template-columns:minmax(0,1fr) 11rem; align-items:center; }
+.installed-banks .question-editor-content { min-width:0; overflow-wrap:anywhere; }
+.installed-banks .editor-actions { display:grid; grid-template-columns:minmax(0,1fr); gap:.5rem; }
+.installed-banks .compact-action { min-width:0; width:100%; box-sizing:border-box; margin:0; }
+.installed-banks .panel-heading-row .compact-action { width:11rem; flex-shrink:0; }
+.installed-banks .bank-export-action { background:#173f63; color:#fff; border:1px solid #173f63; }
+.installed-banks .bank-export-action:hover { background:#0f304d; color:#fff; }
+@media (max-width:700px) {
+    .installed-banks .bank-action-row { grid-template-columns:minmax(0,1fr); gap:1rem; }
+    .installed-banks .panel-heading-row { align-items:stretch; }
+    .installed-banks .panel-heading-row .compact-action { width:100%; }
+}

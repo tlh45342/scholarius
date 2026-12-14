@@ -1,5 +1,5 @@
 PRODUCT_NAME = "Scholarius"
-__version__ = "0.0.21"
+__version__ = "0.0.22"
 
 
 def version_info():
